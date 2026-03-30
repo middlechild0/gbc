@@ -4,7 +4,9 @@ import { billingRouter } from "../../modules/billing/router";
 import { branchesRouter } from "../../modules/branches/router";
 import { inventoryRouter } from "../../modules/inventory/router";
 import { patientsRouter } from "../../modules/patients/router";
+import { queueRouter } from "../../modules/queue/router";
 import { staffRouter } from "../../modules/staff/router";
+import { consultationsRouter } from "../../modules/consultations/router";
 import { publicProcedure, router } from "../init";
 import { authRouter } from "./auth";
 
@@ -21,6 +23,8 @@ export const appRouter = router({
   accounting: accountingRouter,
   staff: staffRouter,
   branches: branchesRouter,
+  queue: queueRouter,
+  consultations: consultationsRouter,
 });
 
 export type AppRouter = typeof appRouter;

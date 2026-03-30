@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users } from "lucide-react";
+import { LayoutDashboard, Users, Package, UserPlus } from "lucide-react";
 import type { ComponentType } from "react";
 import type { PermissionKey } from "@/auth/permissions";
 
@@ -37,6 +37,54 @@ export const routes: RouteConfig[] = [
     showInSidebar: true,
     showInSearch: true,
     icon: LayoutDashboard,
+  },
+  {
+    id: "patient-queue",
+    path: "/dashboard/queue",
+    label: "Patient Queue",
+    group: "main",
+    showInSidebar: true,
+    showInSearch: true,
+    permissions: "patients:view",
+    icon: Users, // Can be changed later
+  },
+  {
+    id: "doctor-consultation",
+    path: "/dashboard/consultation",
+    label: "Consultation",
+    group: "main",
+    showInSidebar: true,
+    showInSearch: true,
+    permissions: "clinical:create_consultation",
+  },
+  {
+    id: "billing-cashier",
+    path: "/dashboard/billing",
+    label: "Billing & Invoices",
+    group: "main",
+    showInSidebar: true,
+    showInSearch: true,
+    permissions: "billing:record_payment",
+  },
+  {
+    id: "patients-list",
+    path: "/dashboard/patients",
+    label: "Patients",
+    group: "main",
+    showInSidebar: true,
+    showInSearch: true,
+    permissions: "patients:view",
+    icon: UserPlus,
+  },
+  {
+    id: "inventory-list",
+    path: "/dashboard/inventory",
+    label: "Inventory",
+    group: "main",
+    showInSidebar: true,
+    showInSearch: true,
+    permissions: "inventory:view",
+    icon: Package,
   },
   {
     id: "branches-list",
@@ -98,6 +146,17 @@ export const routes: RouteConfig[] = [
     parentId: "user-admin-list",
     permissions: "auth:manage_staff",
     showInSearch: false,
+  },
+  {
+    id: "patient-registration",
+    path: "/dashboard/settings/user-administration/[id]",
+    label: "User",
+    breadcrumbLabel: "User",
+    group: "main",
+    parentId: "user-admin-list",
+    permissions: "auth:manage_staff",
+    showInSearch: false,
+    showInSidebar: true,
   },
 ];
 

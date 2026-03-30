@@ -33,8 +33,10 @@
 
 import {
   boolean,
+  date,
   integer,
   jsonb,
+  numeric,
   pgTable,
   serial,
   text,
@@ -223,6 +225,202 @@ export const auditLogs = pgTable("audit_logs", {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PATIENTS & CLINICAL QUEUE
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const patients = pgTable("patients", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  phone: text("phone"),
+  email: text("email"),
+  dateOfBirth: date("date_of_birth"),
+  gender: text("gender"), // MALE, FEMALE, OTHER
+  insuranceId: text("insurance_id"), // E.g., SHA member number
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const visits = pgTable("visits", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  branchId: integer("branch_id")
+    .references(() => branches.id, { onDelete: "set null" }),
+  // QUEUED_FOR_DOCTOR, IN_CONSULTATION, QUEUED_FOR_OPTICAL, IN_OPTICAL, QUEUED_FOR_CASHIER, COMPLETED, CANCELLED
+  status: text("status").notNull(),
+  // FULL_CONSULTATION, OPTICAL_ONLY, CONSULT_ONLY
+  visitType: text("visit_type").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONSULTATIONS — mirrors the Great Batian prescription form
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const consultations = pgTable("consultations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  visitId: uuid("visit_id")
+    .notNull()
+    .references(() => visits.id, { onDelete: "cascade" }),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  doctorId: uuid("doctor_id")
+    .notNull()
+    .references(() => userProfiles.userId, { onDelete: "set null" }),
+
+  // 1. Visual Acuity
+  visualAcuity: jsonb("visual_acuity"),
+  // Expected shape:
+  // {
+  //   right: { uncorrectedDistance, uncorrectedNear, correctedDistance, correctedNear, pinhole },
+  //   left:  { uncorrectedDistance, uncorrectedNear, correctedDistance, correctedNear, pinhole }
+  // }
+
+  // 2. Chief Complaint
+  chiefComplaint: text("chief_complaint"),
+
+  // 3. History
+  presentingHistory: text("presenting_history"),
+  pastOcularHistory: text("past_ocular_history"),
+  medicalHistory: text("medical_history"),
+  medications: text("medications"),
+  familyHistory: text("family_history"),
+
+  // 4. Examination
+  externalExam: text("external_exam"),
+  pupils: text("pupils"),
+  anteriorSegment: text("anterior_segment"),
+  iopMmhg: text("iop_mmhg"), // e.g. "R: 14 / L: 16"
+  posteriorSegment: text("posterior_segment"),
+  coverTest: text("cover_test"),
+  fundoscopy: text("fundoscopy"),
+  motility: text("motility"),
+
+  // 5. Findings
+  findings: text("findings"),
+
+  // 6. Prescription (Spectacles Rx)
+  prescription: jsonb("prescription"),
+  // Expected shape:
+  // {
+  //   right: { sph, cyl, axis, add, prism },
+  //   left:  { sph, cyl, axis, add, prism }
+  // }
+  lensDescription: text("lens_description"),
+  frameRecommendation: text("frame_recommendation"),
+
+  // 7. Comments / Advice
+  commentsAdvice: text("comments_advice"),
+
+  // 8. Diagnosis
+  diagnosis: jsonb("diagnosis"),
+  // Expected shape:
+  // {
+  //   affectedEye: "BOTH" | "RIGHT" | "LEFT",
+  //   conditions: ["MYOPIA", "HYPEROPIA", "ASTIGMATISM", ...],
+  //   otherCondition: "free text if OTHER selected"
+  // }
+
+  followUpDate: date("follow_up_date"),
+  referredTo: text("referred_to"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INVENTORY & SERVICES
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const products = pgTable("products", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // FRAME, LENS, ACCESSORY
+  stockQuantity: integer("stock_quantity").default(0).notNull(),
+  basePrice: numeric("base_price", { precision: 12, scale: 2 }).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // e.g. "Consultation", "Fitting"
+  description: text("description"),
+  basePrice: numeric("base_price", { precision: 12, scale: 2 }).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BILLING & INVOICES
+// NO TAXES as per Kenyan medical rules.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const invoices = pgTable("invoices", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  visitId: uuid("visit_id")
+    .references(() => visits.id, { onDelete: "set null" }),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  doctorId: uuid("doctor_id")
+    .references(() => userProfiles.userId, { onDelete: "set null" }),
+  cashierId: uuid("cashier_id")
+    .references(() => userProfiles.userId, { onDelete: "set null" }),
+  
+  subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull().default("0"),
+  discountAmount: numeric("discount_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+  totalAmount: numeric("total_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+  
+  // UNPAID, PAID_CASH, PAID_MPESA, PAID_SHA
+  status: text("status").notNull().default("UNPAID"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const invoiceItems = pgTable("invoice_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  invoiceId: uuid("invoice_id")
+    .notNull()
+    .references(() => invoices.id, { onDelete: "cascade" }),
+  productId: uuid("product_id")
+    .references(() => products.id, { onDelete: "set null" }),
+  serviceId: integer("service_id")
+    .references(() => services.id, { onDelete: "set null" }),
+  
+  quantity: integer("quantity").notNull().default(1),
+  unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull(), // As set/overridden by doctor
+  subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull(),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const payments = pgTable("payments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  invoiceId: uuid("invoice_id")
+    .notNull()
+    .references(() => invoices.id, { onDelete: "cascade" }),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  
+  // CASH, MPESA, SHA
+  method: text("method").notNull(),
+  referenceId: text("reference_id"), // MPESA code or SHA tracking
+  
+  receivedById: uuid("received_by_id")
+    .references(() => userProfiles.userId, { onDelete: "set null" }),
+    
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // RELATIONS
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -269,4 +467,51 @@ export const staffPermissionsRelations = relations(staffPermissions, ({ one }) =
 export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   user: one(userProfiles, { fields: [auditLogs.userId], references: [userProfiles.userId] }),
   branch: one(branches, { fields: [auditLogs.branchId], references: [branches.id] }),
+}));
+
+export const patientsRelations = relations(patients, ({ many }) => ({
+  visits: many(visits),
+  invoices: many(invoices),
+  consultations: many(consultations),
+}));
+
+export const visitsRelations = relations(visits, ({ one, many }) => ({
+  patient: one(patients, { fields: [visits.patientId], references: [patients.id] }),
+  branch: one(branches, { fields: [visits.branchId], references: [branches.id] }),
+  invoices: many(invoices),
+  consultations: many(consultations),
+}));
+
+export const productsRelations = relations(products, ({ many }) => ({
+  invoiceItems: many(invoiceItems),
+}));
+
+export const servicesRelations = relations(services, ({ many }) => ({
+  invoiceItems: many(invoiceItems),
+}));
+
+export const invoicesRelations = relations(invoices, ({ one, many }) => ({
+  visit: one(visits, { fields: [invoices.visitId], references: [visits.id] }),
+  patient: one(patients, { fields: [invoices.patientId], references: [patients.id] }),
+  doctor: one(userProfiles, { fields: [invoices.doctorId], references: [userProfiles.userId] }),
+  cashier: one(userProfiles, { fields: [invoices.cashierId], references: [userProfiles.userId] }),
+  items: many(invoiceItems),
+  payments: many(payments),
+}));
+
+export const invoiceItemsRelations = relations(invoiceItems, ({ one }) => ({
+  invoice: one(invoices, { fields: [invoiceItems.invoiceId], references: [invoices.id] }),
+  product: one(products, { fields: [invoiceItems.productId], references: [products.id] }),
+  service: one(services, { fields: [invoiceItems.serviceId], references: [services.id] }),
+}));
+
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  invoice: one(invoices, { fields: [payments.invoiceId], references: [invoices.id] }),
+  receivedBy: one(userProfiles, { fields: [payments.receivedById], references: [userProfiles.userId] }),
+}));
+
+export const consultationsRelations = relations(consultations, ({ one }) => ({
+  visit: one(visits, { fields: [consultations.visitId], references: [visits.id] }),
+  patient: one(patients, { fields: [consultations.patientId], references: [patients.id] }),
+  doctor: one(userProfiles, { fields: [consultations.doctorId], references: [userProfiles.userId] }),
 }));

@@ -1,6 +1,6 @@
 "use client";
 
-import { getAppUrl } from "@midday/utils/envs";
+const getAppUrl = () => ""; // Mock for leftover @midday util
 import Link from "next/link";
 import { type ComponentProps, memo } from "react";
 import { Streamdown } from "streamdown";

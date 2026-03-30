@@ -73,7 +73,7 @@ export class StaffService {
 
     // 2. Wrap app-level creation in a DB transaction
     try {
-      await db.transaction(async (tx) => {
+      await db.transaction(async (tx: any) => {
         // Create user_profiles record
         await tx.insert(userProfiles).values({
           userId: newUserId,
@@ -107,7 +107,7 @@ export class StaffService {
             );
 
           if (groupItems.length > 0) {
-            const staffPermsToInsert = groupItems.map((item) => ({
+            const staffPermsToInsert = groupItems.map((item: any) => ({
               staffId: newStaff!.id,
               permissionId: item.permissionId,
               branchId: input.primaryBranchId ?? null, // Default scope to their primary branch
@@ -259,7 +259,7 @@ export class StaffService {
       }
     }
 
-    const [updatedStaff] = await db.transaction(async (tx) => {
+    const [updatedStaff] = await db.transaction(async (tx: any) => {
       // Update staff record
       const [staffRecord] = await tx
         .update(staff)
@@ -476,7 +476,7 @@ export class StaffService {
 
     if (groupItems.length === 0) return [];
 
-    const toInsert = groupItems.map((item) => ({
+    const toInsert = groupItems.map((item: any) => ({
       staffId: input.staffId,
       permissionId: item.permissionId,
       branchId: input.branchId ?? null,
@@ -485,7 +485,7 @@ export class StaffService {
       grantedById: applierUserId,
     }));
 
-    return db.transaction(async (tx) => {
+    return db.transaction(async (tx: any) => {
       const results = [];
       for (const vals of toInsert) {
         const [row] = await tx
@@ -526,7 +526,7 @@ export class StaffService {
       });
     }
 
-    return db.transaction(async (tx) => {
+    return db.transaction(async (tx: any) => {
       const results = [];
       for (const p of input.permissions) {
         const [row] = await tx
@@ -562,7 +562,7 @@ export class StaffService {
   // ─────────────────────────────────────────────────────────────────────────────
 
   async createPermissionGroup(input: CreatePermissionGroupInput) {
-    return db.transaction(async (tx) => {
+    return db.transaction(async (tx: any) => {
       const [newGroup] = await tx
         .insert(permissionGroups)
         .values({
@@ -584,7 +584,7 @@ export class StaffService {
   }
 
   async updatePermissionGroup(input: UpdatePermissionGroupInput) {
-    return db.transaction(async (tx) => {
+    return db.transaction(async (tx: any) => {
       const [updatedGroup] = await tx
         .update(permissionGroups)
         .set({

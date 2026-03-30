@@ -91,6 +91,9 @@ const PERMISSION_GROUPS: {
       "clinical:view_prescriptions",
       "clinical:manage_attachments",
       "inventory:view",
+      "billing:create_invoice",
+      "billing:apply_discount",
+      "billing:view_invoices",
     ],
   },
   {

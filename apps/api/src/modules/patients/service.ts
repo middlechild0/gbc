@@ -1,39 +1,48 @@
-import { RedisCache } from "@visyx/cache/redis-client";
 import { db } from "@visyx/db/client";
-import { userProfiles } from "@visyx/db/schema";
-
-// Utilizing the optional Redis cache
-const patientCache = new RedisCache("patients", 3600); // 1 hour TTL
+import { patients } from "@visyx/db/schema";
+import { desc, eq } from "drizzle-orm";
 
 export class PatientService {
-  /**
-   * Fetch a test patient list
-   * Demonstrates using the cache gracefully
-   */
   async getPatients() {
-    const CACHE_KEY = "list_all";
-    const cached = await patientCache.get<any[]>(CACHE_KEY);
+    return db
+      .select()
+      .from(patients)
+      .where(eq(patients.isActive, true))
+      .orderBy(desc(patients.createdAt))
+      .limit(200);
+  }
 
-    if (cached) {
-      return cached;
-    }
+  async getPatientById(id: string) {
+    const [patient] = await db
+      .select()
+      .from(patients)
+      .where(eq(patients.id, id))
+      .limit(1);
+    return patient ?? null;
+  }
 
-    // Since we don't have a patients table yet, we'll just query the userProfiles
-    // as a placeholder to demonstrate the architecture.
-    // In reality, this would query a patients table.
-    const results = await db
-      .select({
-        id: userProfiles.id,
-        firstName: userProfiles.firstName,
-        lastName: userProfiles.lastName,
+  async createPatient(data: {
+    firstName: string;
+    lastName: string;
+    phone?: string;
+    email?: string;
+    dateOfBirth?: string;
+    gender?: string;
+    insuranceId?: string;
+  }) {
+    const [result] = await db
+      .insert(patients)
+      .values({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phone: data.phone,
+        email: data.email,
+        dateOfBirth: data.dateOfBirth,
+        gender: data.gender,
+        insuranceId: data.insuranceId,
       })
-      .from(userProfiles)
-      .limit(50);
-
-    // Save to cache without blocking
-    void patientCache.set(CACHE_KEY, results).catch(console.error);
-
-    return results;
+      .returning();
+    return result;
   }
 }
 

@@ -1,9 +1,29 @@
 {
-  "extends": "@visyx/tsconfig/base.json",
+  "extends": "../../packages/tsconfig/base.json",
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@visyx/api/*": ["./src/*"],
+      "@visyx/website/*": ["../web/src/*"],
+      "@visyx/cache/*": ["../../packages/cache/src/*"],
+      "@visyx/db/*": ["../../packages/db/src/*"],
+      "@visyx/encryption/*": ["../../packages/encryption/src/*"],
+      "@visyx/logger/*": ["../../packages/logger/src/*"],
+      "@visyx/supabase/*": ["../../packages/supabase/src/*"],
+      "@visyx/supabase/job": ["../../packages/supabase/src/client/job.ts"],
+      "@visyx/supabase/server": ["../../packages/supabase/src/client/server.ts"],
+      "@visyx/supabase/client": ["../../packages/supabase/src/client/client.ts"],
+      "@visyx/ui/*": ["../../packages/ui/src/*"],
+      "@visyx/utils/*": ["../../packages/utils/src/*"],
+      "@visyx/api": ["./src/index.ts"],
+      "@visyx/cache": ["../../packages/cache/src/index.ts"],
+      "@visyx/db": ["../../packages/db/src/index.ts"],
+      "@visyx/encryption": ["../../packages/encryption/src/index.ts"],
+      "@visyx/logger": ["../../packages/logger/src/index.ts"],
+      "@visyx/supabase": ["../../packages/supabase/src/index.ts"],
+      "@visyx/ui": ["../../packages/ui/src/index.ts"],
+      "@visyx/utils": ["../../packages/utils/src/index.ts"]
     },
     "jsx": "react-jsx"
   },

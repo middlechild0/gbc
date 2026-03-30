@@ -1,7 +1,18 @@
+import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc/init";
 import { withAuditLog } from "../../trpc/middleware/withAudit";
 import { hasPermission } from "../../trpc/middleware/withPermission";
 import { patientService } from "./service";
+
+const CreatePatientSchema = z.object({
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  phone: z.string().optional(),
+  email: z.string().email().optional(),
+  dateOfBirth: z.string().optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  insuranceId: z.string().optional(),
+});
 
 export const patientsRouter = router({
   list: protectedProcedure
@@ -10,12 +21,19 @@ export const patientsRouter = router({
       return patientService.getPatients();
     }),
 
-  // An example mutation to demonstrate the withAuditLog
-  createPlaceholder: protectedProcedure
+  getById: protectedProcedure
+    .use(hasPermission("patients:view"))
+    .input(z.object({ id: z.string().uuid() }))
+    .query(async ({ input }) => {
+      return patientService.getPatientById(input.id);
+    }),
+
+  create: protectedProcedure
     .use(hasPermission("patients:create"))
     .use(withAuditLog("patients:create", "patient"))
+    .input(CreatePatientSchema)
     .mutation(async ({ input }) => {
-      // Create logic goes here...
-      return { success: true, id: "new-patient-uuid" };
+      const patient = await patientService.createPatient(input);
+      return { success: true, patient };
     }),
 });

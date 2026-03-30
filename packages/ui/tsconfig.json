@@ -1,11 +1,13 @@
 {
-  "extends": "@visyx/tsconfig/react-library.json",
+  "extends": "../tsconfig/react-library.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@visyx/utils": ["../../utils/src/index.ts"],
+      "@visyx/utils/*": ["../../utils/src/*"]
     }
   },
   "include": ["src"],

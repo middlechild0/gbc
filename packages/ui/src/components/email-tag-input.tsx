@@ -39,14 +39,14 @@ export function EmailTagInput({
     if (!isValidEmail(trimmed)) return;
 
     // Check for duplicates
-    if (emails.some((e) => e.toLowerCase() === trimmed)) return;
+    if (emails.some((e: string) => e.toLowerCase() === trimmed)) return;
 
     updateEmails([...emails, trimmed]);
     setInputValue("");
   };
 
   const removeEmail = (emailToRemove: string) => {
-    updateEmails(emails.filter((e) => e !== emailToRemove));
+    updateEmails(emails.filter((e: string) => e !== emailToRemove));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -74,7 +74,7 @@ export function EmailTagInput({
 
     if (pastedEmails.length > 0) {
       // Deduplicate within pasted emails and against existing emails
-      const seen = new Set(emails.map((e) => e.toLowerCase()));
+      const seen = new Set(emails.map((e: string) => e.toLowerCase()));
       const uniqueNewEmails: string[] = [];
       for (const email of pastedEmails) {
         if (!seen.has(email)) {
@@ -97,7 +97,7 @@ export function EmailTagInput({
       )}
       onClick={() => inputRef.current?.focus()}
     >
-      {emails.map((email) => (
+      {emails.map((email: string) => (
         <Badge key={email} variant="tag" className="flex items-center gap-1">
           {email}
           {!disabled && (

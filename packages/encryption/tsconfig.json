@@ -1,5 +1,5 @@
 {
-  "extends": "@visyx/tsconfig/base.json",
+  "extends": "../tsconfig/base.json",
   "compilerOptions": {
     "types": ["bun-types", "node"],
     "typeRoots": ["./node_modules/@types", "./node_modules", "../../node_modules/@types", "../../node_modules"]
